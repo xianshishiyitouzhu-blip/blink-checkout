@@ -1,0 +1,14 @@
+{
+  "name": "blink-checkout",
+  "version": "1.0.0",
+  "description": "Local-Currency Solana Pay & Solana Actions/Blinks Consumer Checkout powered by CoinGecko Multi-Fiat FX, DEX Pool Liquidity & Solana Mainnet Mint Security",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node test/verify_blink_checkout.mjs"
+  }
+}

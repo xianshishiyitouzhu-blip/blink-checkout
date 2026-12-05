@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlinkCheckout — Price in Local Currency, Pay with Any Solana Token</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark">⚡</div>
+      <div>
+        <div class="brand-title">BlinkCheckout</div>
+        <div class="brand-tag">Price in Local Currency · Pay with Any Solana Token · Settle in Circle USDC</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span class="badge" id="dataFeedBadge">● CoinGecko + Solana Mainnet Live</span>
+      <button class="btn" onclick="connectSolanaWallet()" id="connectWalletBtn">👻 Connect Phantom / Solflare</button>
+    </div>
+  </header>
+
+  <!-- Everyday Consumer Storefront Presets -->
+  <div class="preset-bar">
+    <span style="font-size:12px; color:var(--sub); font-weight:600;">Try Everyday Checkout:</span>
+    <button class="preset-chip active" onclick="applyMerchantPreset('Kissa Roastery & Bakery', '2x Matcha Latte & Almond Croissant', 'EUR', '18.50', this)">☕ Amsterdam Café (€18.50)</button>
+    <button class="preset-chip" onclick="applyMerchantPreset('Studio North London', 'Brand Icon Pack Deliverable', 'GBP', '65.00', this)">🎨 London Studio (£65.00)</button>
+    <button class="preset-chip" onclick="applyMerchantPreset('Shibuya Vinyl Bar', 'Limited City-Pop LP Record', 'JPY', '4200', this)">🎵 Tokyo Record Shop (¥4,200)</button>
+    <button class="preset-chip" onclick="applyMerchantPreset('Manila Craft Roasters', 'Single-Origin Beans (500g)', 'PHP', '1250', this)">🇵🇭 Manila Roasters (₱1,250)</button>
+    <button class="preset-chip" onclick="applyMerchantPreset('Lagos Cloud Host', 'Monthly Fibre & VPS Plan', 'NGN', '38000', this)">🇳🇬 Lagos Telecom (₦38,000)</button>
+  </div>
+
+  <main class="checkout-grid">
+    <!-- LEFT: Merchant Local-Currency Register + Scannable Solana Pay & Blink -->
+    <section class="card">
+      <div class="section-kicker">Step 1 · Merchant Local Pricing</div>
+      <h2>Create Local-Currency Bill</h2>
+
+      <div class="field">
+        <label>Store / Merchant Name</label>
+        <input type="text" id="merchantNameInput" value="Kissa Roastery & Bakery" />
+      </div>
+      <div class="field">
+        <label>What is the customer buying?</label>
+        <input type="text" id="itemTitleInput" value="2x Matcha Latte & Almond Croissant" />
+      </div>
+      <div class="input-row">
+        <div>
+          <label style="font-size:12px; font-weight:600; color:var(--sub); display:block; margin-bottom:5px;">Currency</label>
+          <select id="fiatSelect" onchange="createOrUpdateBill()"></select>
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:600; color:var(--sub); display:block; margin-bottom:5px;">Local Price</label>
+          <input type="number" step="0.01" id="fiatAmountInput" value="18.50" oninput="debouncedUpdateBill()" />
+        </div>
+      </div>
+
+      <button class="btn" style="width:100%;" onclick="createOrUpdateBill()">↻ Refresh Live CoinGecko FX &amp; Solana Pay QR</button>
+
+      <!-- Live Solana Pay Receipt & Scannable ISO-18004 SVG QR -->
+      <div class="receipt-box">
+        <div class="qr-wrap" id="qrContainer" title="Genuine Scannable Solana Pay QR Code"></div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:12px; color:var(--sub);" id="receiptStore">Kissa Roastery &amp; Bakery</div>
+          <div class="fiat-big" id="receiptFiat">€18.50 EUR</div>
+          <div class="usdc-sub" id="receiptUsdc">Settles 20.05 USDC to Merchant</div>
+          <div style="font-size:11.5px; color:var(--sub); margin-top:4px;" id="receiptRate">1 USDC = €0.9227 (CoinGecko)</div>
+          <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
+            <button class="btn" style="padding:5px 10px; font-size:11.5px;" onclick="copyBlinkUrl()">🔗 Copy Blink URL</button>
+            <button class="btn" style="padding:5px 10px; font-size:11.5px;" onclick="copySolanaPayUri()">📱 Copy Solana Pay URI</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Customer "Pay With Any Token" Plain-English Quote & Safety Check -->
+    <section class="card">
+      <div class="section-kicker">Step 2 · Customer Pays With Any Token</div>
+      <h2>Pick Any Solana Token You Hold</h2>
+
+      <div class="token-pills" id="tokenPills"></div>
+
+      <details style="margin-bottom:12px;">
+        <summary style="cursor:pointer; font-size:12.5px; color:var(--sub); font-weight:600;">
+          Or paste any custom long-tail Solana token mint / scan wallet balances
+        </summary>
+        <div style="margin-top:10px; display:grid; gap:8px;">
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="customMintInput" placeholder="Paste any Solana SPL Token Mint address..." style="font-family:var(--mono); font-size:12px;" />
+            <button class="btn" onclick="quoteCustomMint()">Quote Mint</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="scanWalletInput" placeholder="Or paste a Solana wallet address to list held tokens..." style="font-family:var(--mono); font-size:12px;" />
+            <button class="btn" onclick="scanWalletBalances()">Scan Wallet</button>
+          </div>
+          <div id="walletHoldingsBar" style="font-size:12px; color:var(--sol-green);"></div>
+        </div>
+      </details>
+
+      <!-- Live Consumer Quote Card -->
+      <div class="quote-hero">
+        <div style="font-size:12px; color:var(--sub); text-transform:uppercase; font-weight:700;">Customer Sends</div>
+        <div class="quote-amt" id="customerPayBig">--</div>
+        <div class="quote-meta">
+          <span id="tokenUnitPrice">Token Price: --</span>
+          <span id="poolDepthInfo">DEX Pool Liquidity: --</span>
+        </div>
+      </div>
+
+      <!-- Plain-Language Liquidity & Mint Authority Safety Verdict -->
+      <div class="safety-banner safety-READY_GREEN" id="safetyBanner">
+        <div style="font-weight:800; margin-bottom:3px;" id="safetyHeadline">Checking CoinGecko pool liquidity...</div>
+        <div id="safetyAdvice" style="opacity:0.92;"></div>
+        <div id="mintSecurityLine" style="font-family:var(--mono); font-size:11px; margin-top:6px; opacity:0.8;"></div>
+      </div>
+
+      <button class="btn btn-pay" id="payNowBtn" onclick="executeBlinkPayment()">
+        ✨ Pay Now &amp; Settle Merchant in Circle USDC
+      </button>
+
+      <div class="tx-drawer" id="txOutputDrawer" style="display:none;"></div>
+    </section>
+  </main>
+
+  <footer style="max-width:1180px; margin:0 auto 28px; padding:0 28px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12px; color:var(--sub);">
+    <span>Market FX &amp; Solana DEX Liquidity Data Powered by <strong>CoinGecko API</strong></span>
+    <span>Solana Pay &amp; Actions v2.1.3 · Settles in Official Circle USDC (<code>EPjFWdd5...TDt1v</code>)</span>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
